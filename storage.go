@@ -31,7 +31,44 @@ func NewPostgrestStore() (*PostgresStore, error) {
 	}, nil
 }
 
-func (s *PostgresStore) CreateAccount(account *Account) error { return nil }
+func (s *PostgresStore) Init() error {
+	return s.createAccountTable()
+}
+
+func (s *PostgresStore) createAccountTable() error {
+	query := `create table if not exists account(
+		id serial primary key,
+		first_name varchar(50),
+		last_name varchar(50),
+		number serial,
+		balance serial,
+		created_at timestamp,
+		updated_at timestamp
+	)`
+	_, err := s.db.Exec(query)
+	// s.db.Query(query)
+	return err
+}
+
+func (s *PostgresStore) CreateAccount(acc *Account) error {
+	query := `insert into 
+	account (first_name, last_name, number, balance, created_at, updated_at) 
+	values ($1, $2, $3, $4, $5, $6)`
+	_, err := s.db.Query(
+		query,
+		acc.FirstName,
+		acc.LastName,
+		acc.Number,
+		acc.Balance,
+		acc.CreatedAt,
+		acc.UpdatedAt,
+	)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
 
 func (s *PostgresStore) DeleteAccount(id int) error { return nil }
 
