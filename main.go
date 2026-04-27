@@ -1,6 +1,12 @@
 package main
 
+import "log"
+
 func main() {
-	server := newApiServer(":3000")
+	store, err := NewPostgrestStore()
+	if err != nil {
+		log.Fatal(err)
+	}
+	server := newApiServer(":3000", store)
 	server.Run()
 }
