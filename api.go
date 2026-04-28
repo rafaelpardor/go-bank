@@ -48,6 +48,7 @@ func (s *APIServer) Run() {
 	router.HandleFunc("/accounts", makeHTTPHandleFunc(s.handleGetAccounts))
 	// router.HandleFunc("/account", makeHTTPHandleFunc(s.handleAccount))
 	router.HandleFunc("/account/{id}", makeHTTPHandleFunc(s.handleAccount))
+	router.HandleFunc("/transfer", makeHTTPHandleFunc(s.handleTransfer))
 
 	log.Printf("API server running on port '%s'\n", s.listenAddr)
 	http.ListenAndServe(s.listenAddr, router)
@@ -112,5 +113,15 @@ func (s *APIServer) handleDeleteAccount(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *APIServer) handleTransfer(w http.ResponseWriter, r *http.Request) error {
+	if r.Method != "POST" {
+		return fmt.Errorf("Method not allowed")
+	}
+
+	transferReq := new(TransferRequest)
+	if err := json.NewDecoder(r.Body).Decode(transferReq); err != nil {
+		return err
+	}
+	defer r.Body.Close()
+
 	return nil
 }

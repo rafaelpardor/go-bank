@@ -30,3 +30,9 @@ type CreateAccountRequest struct {
 	FirstName string `json:"firstName"`
 	LastName  string `json:"lastName"`
 }
+
+type TransferRequest struct {
+	// OriginAccount int64
+	ToAccount int `json:"toAccount"`
+	Ammount   int `json:"ammount"`
+}
